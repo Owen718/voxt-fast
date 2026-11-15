@@ -2389,6 +2389,7 @@
 "Dictation uses the built-in microphone while a Bluetooth headset is selected" = "听写使用 MacBook 内置麦克风（蓝牙耳机麦克风启动慢，开头会丢字）";
 
 /* MainWindow: Shell */
+"On-device Models" = "本地模型";
 "Voxt is not ready yet. See Home." = "Voxt 还不能用，请看首页。";
 "All Settings" = "完整设置";
 

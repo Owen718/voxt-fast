@@ -2389,6 +2389,7 @@
 "Dictation uses the built-in microphone while a Bluetooth headset is selected" = "Dictation uses the built-in microphone while a Bluetooth headset is selected";
 
 /* MainWindow: Shell */
+"On-device Models" = "On-device Models";
 "Voxt is not ready yet. See Home." = "Voxt is not ready yet. See Home.";
 "All Settings" = "All Settings";
 

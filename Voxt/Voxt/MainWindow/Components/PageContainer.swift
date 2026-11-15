@@ -25,7 +25,7 @@ struct PageContainer<Accessory: View, Content: View>: View {
 
     var body: some View {
         if UISnapshotMode.isActive {
-            column.frame(maxHeight: .infinity, alignment: .top)
+            Color.clear.overlay(alignment: .top) { column }.clipped()
         } else {
             ScrollViewReader { proxy in
                 ScrollView { column }

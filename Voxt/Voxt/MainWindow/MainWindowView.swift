@@ -6,6 +6,8 @@ import SwiftUI
 struct MainWindowView: View {
     @ObservedObject var model: MainWindowModel
     @ObservedObject private var readiness: ReadinessMonitor
+    /// Bumped when the interface language changes, so every localized string is read again.
+    @State private var languageRevision = 0
 
     init(model: MainWindowModel) {
         self.model = model
@@ -21,6 +23,10 @@ struct MainWindowView: View {
                 .background(Color(nsColor: .windowBackgroundColor))
         }
         .ignoresSafeArea(.container, edges: .top)
+        .id(languageRevision)
+        .onReceive(NotificationCenter.default.publisher(for: .voxtInterfaceLanguageDidChange)) { _ in
+            languageRevision += 1
+        }
         .onAppear { readiness.refresh() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             readiness.refresh()
@@ -39,6 +45,7 @@ struct MainWindowView: View {
         .padding(.horizontal, 10)
         .frame(width: 184)
         .background(Color.primary.opacity(0.035))
+        .background(Color(nsColor: .windowBackgroundColor))
     }
 
     @ViewBuilder

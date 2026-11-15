@@ -2383,6 +2383,7 @@
 "Dictation uses the built-in microphone while a Bluetooth headset is selected" = "Bluetooth ヘッドセット選択中も、音声入力は内蔵マイクを使用します";
 
 /* MainWindow: Shell */
+"On-device Models" = "ローカルモデル";
 "Voxt is not ready yet. See Home." = "Voxt はまだ使えません。ホームを確認してください。";
 "All Settings" = "すべての設定";
 

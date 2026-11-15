@@ -27,12 +27,28 @@ extension AppDelegate {
         Task { @MainActor in
             for tab in tabs {
                 openMainWindow(target: SettingsNavigationTarget(tab: tab))
-                if let window = mainWindowController?.window, VoxtFastProfile.isActive {
-                    window.setContentSize(NSSize(width: 760, height: UISnapshotMode.windowHeight))
+                guard let window = mainWindowController?.window else { continue }
+                // Titled windows are limited to the screen height; a borderless one is not, so long
+                // pages are drawn in a borderless window and the content moved back afterwards.
+                var stage: NSWindow?
+                if VoxtFastProfile.isActive, let content = window.contentViewController {
+                    let tall = NSWindow(
+                        contentRect: NSRect(x: 0, y: 0, width: 760, height: UISnapshotMode.windowHeight),
+                        styleMask: [.borderless], backing: .buffered, defer: false
+                    )
+                    window.contentViewController = nil
+                    tall.contentViewController = content
+                    tall.setContentSize(NSSize(width: 760, height: UISnapshotMode.windowHeight))
+                    stage = tall
                 }
                 try? await Task.sleep(for: .milliseconds(1500))
-                guard let window = mainWindowController?.window, let png = Self.capture(window) else { continue }
-                try? png.write(to: output.appendingPathComponent("\(tab.rawValue).png"))
+                if let png = Self.capture(stage ?? window) {
+                    try? png.write(to: output.appendingPathComponent("\(tab.rawValue).png"))
+                }
+                if let stage, let content = stage.contentViewController {
+                    stage.contentViewController = nil
+                    window.contentViewController = content
+                }
             }
             exit(0)
         }

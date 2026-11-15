@@ -22,7 +22,7 @@ struct ModelsSection: View {
     }
 
     var body: some View {
-        PanelSection(title: AppLocalization.localizedString("Models"),
+        PanelSection(title: AppLocalization.localizedString("On-device Models"),
                      footer: AppLocalization.localizedString("Models stay on this Mac. Download once, then use them offline.")) {
             ForEach(asrRepos, id: \.self) { repo in
                 SettingsModelRow(title: asrTitle(repo), detail: asrDetail(repo),
