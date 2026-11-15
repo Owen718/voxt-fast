@@ -203,6 +203,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     var enhancer: (any TextEnhancing)?
     var mainWindowController: NSWindowController?
+    var classicSettingsWindowController: NSWindowController?
     var onboardingWindowController: NSWindowController?
     let mainWindowVisibilityState = MainWindowVisibilityState()
     var pendingStatusMenuActions: [() -> Void] = []
@@ -537,6 +538,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         if maybeRunLLMSmokeAndTerminate() {
             VoxtLog.info("Voxt launch entering LLM smoke mode.")
+            return
+        }
+
+        if maybeRunUISnapshotAndTerminate() {
             return
         }
 
