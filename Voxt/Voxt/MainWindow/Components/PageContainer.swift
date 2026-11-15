@@ -6,14 +6,40 @@ import SwiftUI
 
 struct PageContainer<Accessory: View, Content: View>: View {
     let title: String
+    /// When set, the page scrolls to the view with this `.id` and clears the binding.
+    var scrollTarget: Binding<SettingsAnchor?>?
     @ViewBuilder var accessory: () -> Accessory
     @ViewBuilder var content: () -> Content
+
+    init(
+        title: String,
+        scrollTarget: Binding<SettingsAnchor?>? = nil,
+        @ViewBuilder accessory: @escaping () -> Accessory,
+        @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.title = title
+        self.scrollTarget = scrollTarget
+        self.accessory = accessory
+        self.content = content
+    }
 
     var body: some View {
         if UISnapshotMode.isActive {
             column.frame(maxHeight: .infinity, alignment: .top)
         } else {
-            ScrollView { column }
+            ScrollViewReader { proxy in
+                ScrollView { column }
+                    .onAppear { scroll(proxy) }
+                    .onChange(of: scrollTarget?.wrappedValue) { scroll(proxy) }
+            }
+        }
+    }
+
+    private func scroll(_ proxy: ScrollViewProxy) {
+        guard let target = scrollTarget?.wrappedValue else { return }
+        DispatchQueue.main.async {
+            withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(target, anchor: .top) }
+            scrollTarget?.wrappedValue = nil
         }
     }
 
@@ -34,7 +60,11 @@ struct PageContainer<Accessory: View, Content: View>: View {
 }
 
 extension PageContainer where Accessory == EmptyView {
-    init(title: String, @ViewBuilder content: @escaping () -> Content) {
-        self.init(title: title, accessory: { EmptyView() }, content: content)
+    init(
+        title: String,
+        scrollTarget: Binding<SettingsAnchor?>? = nil,
+        @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.init(title: title, scrollTarget: scrollTarget, accessory: { EmptyView() }, content: content)
     }
 }
