@@ -35,9 +35,17 @@ struct ReadinessStatusBar: View {
     }
 
     private var icon: some View {
-        Image(systemName: issue == nil ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+        Image(systemName: iconName)
             .font(.system(size: 20))
             .foregroundStyle(issue == nil ? Color.green : Color.orange)
+    }
+
+    private var iconName: String {
+        switch (issue, phase) {
+        case (nil, _): return "checkmark.circle.fill"
+        case (_, .downloading), (_, .paused): return "arrow.down.circle.fill"
+        default: return "exclamationmark.triangle.fill"
+        }
     }
 
     private var message: some View {
@@ -78,7 +86,7 @@ struct ReadinessStatusBar: View {
             )
         case .cleanupModelMissing(let repo):
             HStack(spacing: 8) {
-                if !phase.isDownloading {
+                if phase == .idle || phase.isFailed {
                     Button(AppLocalization.localizedString("Turn Off Cleanup")) { readiness.turnOffCleanup() }
                 }
                 ModelDownloadActions(

@@ -46,15 +46,8 @@ final class ReadinessMonitor: ObservableObject {
             .store(in: &observers)
     }
 
-    /// The speech model the dictation hotkey uses.
-    var speechModelRepo: String {
-        if case .mlx(let repo) = FeatureSettingsStore.load().transcription.asrSelectionID.asrSelection {
-            return repo
-        }
-        return VoxtFastProfile.asrModelRepo
-    }
-
     func refresh() {
+        let transcription = FeatureSettingsStore.load().transcription
         var found: [ReadinessIssue] = []
         if !SettingsPermissionGrantResolver.isGranted(.microphone) {
             found.append(.microphonePermission)
@@ -64,13 +57,16 @@ final class ReadinessMonitor: ObservableObject {
         }
         // A model whose first disk scan is still running counts as present; the scan
         // bumps `installationRevision`, which refreshes again.
-        let asrRepo = speechModelRepo
+        var asrRepo = VoxtFastProfile.asrModelRepo
+        if case .mlx(let repo) = transcription.asrSelectionID.asrSelection {
+            asrRepo = repo
+        }
         if !mlxModelManager.isModelDownloaded(repo: asrRepo),
            !mlxModelManager.isCheckingInstallation(repo: asrRepo) {
             found.append(.speechModelMissing(repo: asrRepo))
         }
         let llmRepo = VoxtFastProfile.llmModelRepo
-        if FeatureSettingsStore.load().transcription.llmEnabled,
+        if transcription.llmEnabled,
            !customLLMManager.isModelDownloaded(repo: llmRepo),
            !customLLMManager.isCheckingInstallation(repo: llmRepo) {
             found.append(.cleanupModelMissing(repo: llmRepo))

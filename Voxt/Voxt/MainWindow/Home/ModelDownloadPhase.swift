@@ -10,8 +10,8 @@ enum ModelDownloadPhase: Equatable {
     case paused
     case failed(String)
 
-    var isDownloading: Bool {
-        if case .downloading = self { return true }
+    var isFailed: Bool {
+        if case .failed = self { return true }
         return false
     }
 
