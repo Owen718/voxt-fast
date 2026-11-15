@@ -14,6 +14,7 @@ struct DictationRow: View {
     @State private var isHovered = false
     @State private var isExpanded = false
     @State private var didCopy = false
+    @State private var isConfirmingDelete = false
     @State private var shownHeight: CGFloat = 0
     @State private var fullHeight: CGFloat = 0
 
@@ -54,9 +55,17 @@ struct DictationRow: View {
         }
         .contextMenu {
             Button(AppLocalization.localizedString("Copy"), action: copy)
-            if let onDelete {
-                Button(AppLocalization.localizedString("Delete"), role: .destructive, action: onDelete)
+            if onDelete != nil {
+                Button(AppLocalization.localizedString("Delete"), role: .destructive) { isConfirmingDelete = true }
             }
+        }
+        .confirmationDialog(
+            AppLocalization.localizedString("Delete this dictation?"),
+            isPresented: $isConfirmingDelete
+        ) {
+            Button(AppLocalization.localizedString("Delete"), role: .destructive) { onDelete?() }
+        } message: {
+            Text(AppLocalization.localizedString("This can't be undone."))
         }
     }
 
@@ -87,8 +96,8 @@ struct DictationRow: View {
                     .frame(width: 22, height: 22)
             }
             .help(AppLocalization.localizedString(didCopy ? "Copied" : "Copy"))
-            if let onDelete {
-                Button(action: onDelete) {
+            if onDelete != nil {
+                Button { isConfirmingDelete = true } label: {
                     Image(systemName: "trash")
                         .frame(width: 22, height: 22)
                 }

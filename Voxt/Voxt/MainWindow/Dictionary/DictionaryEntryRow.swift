@@ -11,7 +11,10 @@ struct DictionaryEntryRow: View {
     @State private var isEditing = false
     @State private var term = ""
     @State private var heardAs = ""
+    /// The spellings when editing began; saved unchanged unless the user edits the text.
+    @State private var originalSpellings: [String] = []
     @State private var error: String?
+    @State private var isConfirmingDelete = false
 
     var body: some View {
         Group {
@@ -22,6 +25,14 @@ struct DictionaryEntryRow: View {
         .frame(minHeight: 38)
         .contentShape(Rectangle())
         .onHover { isHovered = $0 }
+        .confirmationDialog(
+            AppLocalization.format("Delete “%@” from the dictionary?", entry.term),
+            isPresented: $isConfirmingDelete
+        ) {
+            Button(AppLocalization.localizedString("Delete"), role: .destructive) { store.delete(id: entry.id) }
+        } message: {
+            Text(AppLocalization.localizedString("This can't be undone."))
+        }
     }
 
     private var display: some View {
@@ -41,7 +52,7 @@ struct DictionaryEntryRow: View {
                     Image(systemName: "pencil").frame(width: 22, height: 22)
                 }
                 .help(AppLocalization.localizedString("Edit"))
-                Button(action: delete) {
+                Button { isConfirmingDelete = true } label: {
                     Image(systemName: "trash").frame(width: 22, height: 22)
                 }
                 .help(AppLocalization.localizedString("Delete"))
@@ -52,7 +63,7 @@ struct DictionaryEntryRow: View {
         }
         .contextMenu {
             Button(AppLocalization.localizedString("Edit"), action: startEditing)
-            Button(AppLocalization.localizedString("Delete"), role: .destructive, action: delete)
+            Button(AppLocalization.localizedString("Delete"), role: .destructive) { isConfirmingDelete = true }
         }
     }
 
@@ -84,24 +95,29 @@ struct DictionaryEntryRow: View {
         }
         let spellings = entry.replacementTerms.map(\.text)
         if !spellings.isEmpty {
-            parts.append(AppLocalization.format("Often heard as %@", spellings.joined(separator: ", ")))
+            parts.append(AppLocalization.format("Often heard as %@", spellings.joined(separator: Self.separator)))
         }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
     private func startEditing() {
         term = entry.term
-        heardAs = entry.replacementTerms.map(\.text).joined(separator: ", ")
+        originalSpellings = entry.replacementTerms.map(\.text)
+        heardAs = originalSpellings.joined(separator: Self.separator)
         error = nil
         isEditing = true
     }
 
     private func save() {
+        // A spelling may itself contain a comma, so only text the user changed is split again.
+        let spellings = heardAs == originalSpellings.joined(separator: Self.separator)
+            ? originalSpellings
+            : Self.spellings(from: heardAs)
         do {
             try store.updateEntry(
                 id: entry.id,
                 term: term,
-                replacementTerms: Self.spellings(from: heardAs),
+                replacementTerms: spellings,
                 categoryID: entry.categoryID,
                 categoryNameSnapshot: entry.categoryNameSnapshot,
                 groupID: entry.groupID,
@@ -113,9 +129,7 @@ struct DictionaryEntryRow: View {
         }
     }
 
-    private func delete() {
-        store.delete(id: entry.id)
-    }
+    private static let separator = ", "
 
     /// Splits "vox, box，boks" into separate spellings.
     static func spellings(from text: String) -> [String] {
