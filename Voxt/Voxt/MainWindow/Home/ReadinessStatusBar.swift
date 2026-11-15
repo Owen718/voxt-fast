@@ -64,6 +64,7 @@ struct ReadinessStatusBar: View {
                 .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .help(failureReason ?? "")
     }
 
     @ViewBuilder
@@ -126,7 +127,7 @@ struct ReadinessStatusBar: View {
     }
 
     private var detail: String {
-        if case .failed(let message) = phase { return message }
+        if phase.isFailed { return AppLocalization.localizedString("The download did not finish. Try again.") }
         switch issue {
         case nil: return AppLocalization.localizedString("Permissions and models are all set.")
         case .microphonePermission: return AppLocalization.localizedString("Voxt needs the microphone to hear you.")
@@ -134,6 +135,12 @@ struct ReadinessStatusBar: View {
         case .speechModelMissing: return AppLocalization.localizedString("Turns speech into text on this Mac. Works offline once downloaded.")
         case .cleanupModelMissing: return AppLocalization.localizedString("Text cleanup is on and needs this model.")
         }
+    }
+
+    /// The model manager's own error text, which is not localized; shown as a tooltip.
+    private var failureReason: String? {
+        if case .failed(let message) = phase { return message }
+        return nil
     }
 
     /// "Download (2.0 GB)", or the plain title when the size is unknown.
