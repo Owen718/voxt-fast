@@ -7,7 +7,6 @@ import Combine
 struct HistoryPage: View {
     @ObservedObject var model: MainWindowModel
     @StateObject private var feed: HistoryFeed
-    @AppStorage(AppPreferenceKey.historyEnabled) private var historyEnabled = true
     @State private var searchText = ""
     @State private var isConfirmingClear = false
 
@@ -18,12 +17,8 @@ struct HistoryPage: View {
 
     var body: some View {
         PageContainer(title: AppLocalization.localizedString("History")) {
-            if historyEnabled {
-                toolbar
-                list
-            } else {
-                disabledState
-            }
+            toolbar
+            list
         }
         .task(id: searchText) {
             if feed.hasLoaded {
@@ -96,20 +91,5 @@ struct HistoryPage: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 48)
-    }
-
-    private var disabledState: some View {
-        VStack(spacing: 8) {
-            Image(systemName: "clock.badge.xmark")
-                .font(.system(size: 34))
-                .foregroundStyle(.tertiary)
-            Text(AppLocalization.localizedString("History is off")).font(.headline)
-            Text(AppLocalization.localizedString("New dictations are not saved on this Mac."))
-                .foregroundStyle(.secondary)
-            Button(AppLocalization.localizedString("Turn On in Settings")) { model.showSettings(.privacy) }
-                .padding(.top, 6)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.top, 72)
     }
 }

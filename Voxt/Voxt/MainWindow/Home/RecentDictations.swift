@@ -7,11 +7,11 @@ import Combine
 struct RecentDictations: View {
     @ObservedObject var historyStore: TranscriptionHistoryStore
     let showAll: () -> Void
-    let turnOnHistory: () -> Void
 
-    @AppStorage(AppPreferenceKey.historyEnabled) private var historyEnabled = true
     @State private var entries: [TranscriptionHistoryEntry] = []
     @State private var hasLoaded = false
+    /// Drops the result of a load that a newer load has replaced.
+    @State private var generation = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -19,11 +19,7 @@ struct RecentDictations: View {
                 .font(.system(size: 13, weight: .semibold))
                 .padding(.leading, 2)
             PanelSection {
-                if !historyEnabled {
-                    PanelRow(title: AppLocalization.localizedString("History is off")) {
-                        Button(AppLocalization.localizedString("Turn On in Settings"), action: turnOnHistory)
-                    }
-                } else if entries.isEmpty {
+                if entries.isEmpty {
                     Text(AppLocalization.localizedString(hasLoaded ? "What you say will appear here." : "Loading…"))
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, minHeight: 64)
@@ -33,7 +29,7 @@ struct RecentDictations: View {
                     }
                 }
             }
-            if historyEnabled, !entries.isEmpty {
+            if !entries.isEmpty {
                 Button(AppLocalization.localizedString("View All"), action: showAll)
                     .buttonStyle(.link)
                     .padding(.leading, 2)
@@ -44,7 +40,10 @@ struct RecentDictations: View {
     }
 
     private func load() {
+        generation += 1
+        let current = generation
         historyStore.loadEntries(kind: .normal, limit: 5, offset: 0) { _, page in
+            guard current == generation else { return }
             entries = page
             hasLoaded = true
         }
