@@ -3,6 +3,7 @@
 
 import SwiftUI
 import Combine
+import AVFoundation
 
 enum ReadinessIssue: Equatable, Identifiable {
     case microphonePermission
@@ -26,13 +27,74 @@ final class ReadinessMonitor: ObservableObject {
 
     private let mlxModelManager: MLXModelManager
     private let customLLMManager: CustomLLMModelManager
+    private var observers: Set<AnyCancellable> = []
 
     init(mlxModelManager: MLXModelManager, customLLMManager: CustomLLMModelManager) {
         self.mlxModelManager = mlxModelManager
         self.customLLMManager = customLLMManager
+
+        let changes: [AnyPublisher<Void, Never>] = [
+            mlxModelManager.$installationRevision.map { _ in () }.eraseToAnyPublisher(),
+            mlxModelManager.$activeDownloadRepos.map { _ in () }.eraseToAnyPublisher(),
+            customLLMManager.$installationRevision.map { _ in () }.eraseToAnyPublisher(),
+            customLLMManager.$activeDownloadRepos.map { _ in () }.eraseToAnyPublisher(),
+            NotificationCenter.default.publisher(for: .voxtFeatureSettingsDidChange).map { _ in () }.eraseToAnyPublisher(),
+        ]
+        Publishers.MergeMany(changes)
+            .debounce(for: .milliseconds(100), scheduler: RunLoop.main)
+            .sink { [weak self] in self?.refresh() }
+            .store(in: &observers)
     }
 
     func refresh() {
-        // Filled in with the home page.
+        let transcription = FeatureSettingsStore.load().transcription
+        var found: [ReadinessIssue] = []
+        if !SettingsPermissionGrantResolver.isGranted(.microphone) {
+            found.append(.microphonePermission)
+        }
+        if !SettingsPermissionGrantResolver.isGranted(.accessibility) {
+            found.append(.accessibilityPermission)
+        }
+        // A model whose first disk scan is still running counts as present; the scan
+        // bumps `installationRevision`, which refreshes again.
+        var asrRepo = VoxtFastProfile.asrModelRepo
+        if case .mlx(let repo) = transcription.asrSelectionID.asrSelection {
+            asrRepo = repo
+        }
+        if !mlxModelManager.isModelDownloaded(repo: asrRepo),
+           !mlxModelManager.isCheckingInstallation(repo: asrRepo) {
+            found.append(.speechModelMissing(repo: asrRepo))
+        }
+        let llmRepo = VoxtFastProfile.llmModelRepo
+        if transcription.llmEnabled,
+           !customLLMManager.isModelDownloaded(repo: llmRepo),
+           !customLLMManager.isCheckingInstallation(repo: llmRepo) {
+            found.append(.cleanupModelMissing(repo: llmRepo))
+        }
+        if found != issues {
+            issues = found
+        }
+    }
+
+    /// Asks for a missing permission: the system prompt the first time, System Settings after that.
+    func requestPermission(_ kind: SettingsPermissionKind) {
+        switch kind {
+        case .microphone where AVCaptureDevice.authorizationStatus(for: .audio) == .notDetermined:
+            Task {
+                _ = await AVCaptureDevice.requestAccess(for: .audio)
+                refresh()
+            }
+        case .accessibility:
+            if !AccessibilityPermissionManager.request(prompt: true) {
+                PermissionGuidance.openSettings(for: kind)
+            }
+        default:
+            PermissionGuidance.openSettings(for: kind)
+        }
+    }
+
+    func turnOffCleanup() {
+        FeatureSettingsStore.update { $0.transcription.llmEnabled = false }
+        refresh()
     }
 }
