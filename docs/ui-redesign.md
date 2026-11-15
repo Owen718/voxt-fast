@@ -1,6 +1,6 @@
 # Voxt Fast 主窗口重写：需求文档
 
-状态：v1，2026-11-16。范围是加速版（bundle id 以 `.fast` 结尾，`VoxtFastProfile.isActive`）的主窗口。
+状态：v1 已实现，2026-11-16（分支 ui-redesign）。范围是加速版（bundle id 以 `.fast` 结尾，`VoxtFastProfile.isActive`）的主窗口。
 
 ## 1. 产品定位和用户
 
@@ -73,7 +73,7 @@ Voxt Fast 是一个在 Mac 本机运行的语音输入法：按住快捷键说�
 2. **快捷键卡片**：大号按键图（如 `右 ⌘`）+ 一句用法（“按住说话，松开结束” / “按一下开始，再按一下结束”）+ 链接“更改”→ 设置页的快捷键。
 3. **试一试**：一个多行文本框，占位文字“点这里，然后按住 右 ⌘ 说一句话”。它就是普通文本框，听写会把文字插进来，用来验证整条链路。
 4. **最近记录**：最近 5 条听写（时间、文字两行截断、悬停出现“复制”）。空的时候显示一句“说的话会出现在这里”。底部链接“查看全部”→ 历史页。
-5. 一行小字统计（可选）：“本周 1,092 字，平均 264 字/分钟”。没有数据就不显示。
+5. ~~一行小字统计~~：已去掉。后端只能给出所有类型记录的合计，算不出“本周听写”的准确数字。
 
 ### 5.2 历史
 
@@ -81,7 +81,7 @@ Voxt Fast 是一个在 Mac 本机运行的语音输入法：按住快捷键说�
 - 列表按天分组（今天、昨天、11 月 2 日）。每行：时间、文字（最多 3 行）、一行小字元信息：来源应用 · 语音时长 · 识别耗时 · 整理耗时（取 `focusedAppName`、`audioDurationSeconds`、`transcriptionProcessingDurationSeconds`、`llmDurationSeconds`，缺的项不显示）。
 - 悬停出现“复制”“删除”。点一行展开全文（可选择复制）。
 - 只显示听写记录（kind = normal）。分页加载，滚到底再取下一页。
-- 历史关闭时（`historyEnabled == false`）显示空状态和“在设置里开启”。
+- 不做“历史已关闭”的状态：运行时 `AppDelegate.historyEnabled` 固定返回 true，历史总是保存。
 
 ### 5.3 词典
 
@@ -124,7 +124,7 @@ Voxt Fast 是一个在 Mac 本机运行的语音输入法：按住快捷键说�
 - 开机时启动、在 Dock 显示图标、界面语言、没有输入框时自动复制到剪贴板。
 
 **历史与隐私**
-- 保存听写历史（开关）、保留时长（下拉）、保存录音音频（开关）。
+- 保留时长（下拉，缩短时先确认，因为会立即删除更早的记录）、保存录音音频（开关）。没有“保存历史”开关，理由同 §5.2。
 
 **高级**（默认折叠）
 - 导出诊断日志、重新运行新手引导、打开完整设置（旧界面，单独窗口）。
@@ -170,3 +170,11 @@ Voxt Fast 是一个在 Mac 本机运行的语音输入法：按住快捷键说�
 - 词典：`DictionaryStore.entries`、`createManualEntry(...)`、`updateEntry(...)`、`delete(id:)`；键 `dictionaryAutoLearningEnabled`。
 - 通用：`launchAtLogin` + `AppBehaviorController.setLaunchAtLogin(_:)`；`showInDock` + `AppDelegate.shared?.synchronizeAppActivationPolicy()`；`interfaceLanguage` + `.voxtInterfaceLanguageDidChange`；`interactionSoundsEnabled`、`interactionSoundPreset`、`InteractionSoundPlayer().playPreview(preset:)`；`autoCopyWhenNoFocusedInput`。
 - 引导：`AppDelegate.openOnboardingWindow(step:)`。
+
+## 10. 实现后的补充约定（交叉审查后加入）
+
+- 保存听写快捷键前，与翻译、改写、会议、笔记的快捷键比对；冲突时拒绝保存并说明被哪个功能占用。这些功能在新界面里看不到，但快捷键仍然有效。
+- 快捷键录制在应用失去焦点、窗口失去焦点时结束，避免全局快捷键一直被屏蔽。
+- 会丢数据的操作都先确认：删除单条历史或词条、用预设覆盖自定义提示词、缩短保留时长。
+- 选择语音模型时同时更新听写、翻译、改写三处的 ASR 选择；“使用中”的模型不能删除。
+- 截图：`scripts/ui-snapshot.sh` 在锁屏下也能用。页面内不要直接用 ScrollView/List/Form，滚动由 `PageContainer` 负责。
