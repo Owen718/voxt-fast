@@ -18,21 +18,27 @@ struct SettingsShortcutRows: View {
     }
 
     var body: some View {
-        PanelRow(title: AppLocalization.localizedString("Shortcut"), detail: message) {
-            SettingsShortcutCaptureField(
-                title: LocalizedStringKey(AppLocalization.localizedString("Shortcut")),
-                hotkey: pendingHotkey ?? firstBinding.hotkey,
-                isRecording: isRecording,
-                isPendingConfirmation: pendingHotkey != nil,
-                distinguishModifierSides: distinguishSides,
-                showsTitle: false,
-                controlWidth: 220,
-                onFocus: { isRecording = true },
-                onReset: reset,
-                onCancelPending: stopRecording,
-                onConfirmPending: confirm)
-            Button(AppLocalization.localizedString("Restore default"), action: reset)
+        VStack(alignment: .leading, spacing: 8) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 16) {
+                    Text(AppLocalization.localizedString("Shortcut")).fixedSize()
+                    Spacer(minLength: 12)
+                    shortcutControls
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(AppLocalization.localizedString("Shortcut"))
+                    HStack {
+                        Spacer(minLength: 0)
+                        shortcutControls
+                    }
+                }
+            }
+            if let message {
+                Text(message).font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
+        .padding(.horizontal, 12).padding(.vertical, 9)
         .background {
             HotkeyRecorderView(isRecording: $isRecording, onCapture: { hotkey in
                 guard HotkeyPreference.isAllowedGlobalShortcut(hotkey) else {
@@ -60,6 +66,25 @@ struct SettingsShortcutRows: View {
                 }
             }
             .labelsHidden().pickerStyle(.segmented).fixedSize()
+        }
+    }
+
+    private var shortcutControls: some View {
+        HStack(spacing: 8) {
+            SettingsShortcutCaptureField(
+                title: LocalizedStringKey(AppLocalization.localizedString("Shortcut")),
+                hotkey: pendingHotkey ?? firstBinding.hotkey,
+                isRecording: isRecording,
+                isPendingConfirmation: pendingHotkey != nil,
+                distinguishModifierSides: distinguishSides,
+                showsTitle: false,
+                controlWidth: 220,
+                onFocus: { isRecording = true },
+                onReset: reset,
+                onCancelPending: stopRecording,
+                onConfirmPending: confirm)
+            Button(AppLocalization.localizedString("Restore default"), action: reset)
+                .fixedSize()
         }
     }
 
