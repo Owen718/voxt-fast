@@ -2426,8 +2426,6 @@
 "Recent" = "最近の記録";
 "View All" = "すべて表示";
 "What you say will appear here." = "話した内容がここに表示されます。";
-"Past 7 days: %@ characters" = "過去 7 日間: %@ 文字";
-"about %d per minute" = "平均 毎分 %d 文字";
 "Search dictations" = "記録を検索";
 "Clear Search" = "検索をクリア";
 "Clear…" = "消去…";
@@ -2436,9 +2434,6 @@
 "Clear History" = "履歴を消去";
 "No dictations yet" = "まだ記録がありません";
 "No dictations match “%@”." = "「%@」に一致する記録はありません。";
-"History is off" = "履歴はオフです";
-"New dictations are not saved on this Mac." = "新しい音声入力はこの Mac に保存されません。";
-"Turn On in Settings" = "設定でオンにする";
 "Show Less" = "折りたたむ";
 "Audio %@" = "音声 %@";
 "Recognition %@" = "認識 %@";
@@ -2453,6 +2448,10 @@
 "Often heard as %@" = "誤認識の例: %@";
 "Learn new words automatically" = "新しい単語を自動で学習";
 "Adds names and terms that come up in your dictations." = "音声入力に出てきた人名や用語を辞書に追加します。";
+"Delete this dictation?" = "この記録を削除しますか？";
+"Delete “%@” from the dictionary?" = "「%@」を辞書から削除しますか？";
+"This can't be undone." = "この操作は取り消せません。";
+"The download did not finish. Try again." = "ダウンロードが完了しませんでした。もう一度お試しください。";
 
 /* MainWindow: Settings */
 "%@ (Recommended)" = "%@（推奨）";

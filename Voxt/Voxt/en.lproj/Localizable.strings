@@ -2432,8 +2432,6 @@
 "Recent" = "Recent";
 "View All" = "View All";
 "What you say will appear here." = "What you say will appear here.";
-"Past 7 days: %@ characters" = "Past 7 days: %@ characters";
-"about %d per minute" = "about %d per minute";
 "Search dictations" = "Search dictations";
 "Clear Search" = "Clear Search";
 "Clear…" = "Clear…";
@@ -2442,9 +2440,6 @@
 "Clear History" = "Clear History";
 "No dictations yet" = "No dictations yet";
 "No dictations match “%@”." = "No dictations match “%@”.";
-"History is off" = "History is off";
-"New dictations are not saved on this Mac." = "New dictations are not saved on this Mac.";
-"Turn On in Settings" = "Turn On in Settings";
 "Show Less" = "Show Less";
 "Audio %@" = "Audio %@";
 "Recognition %@" = "Recognition %@";
@@ -2459,6 +2454,10 @@
 "Often heard as %@" = "Often heard as %@";
 "Learn new words automatically" = "Learn new words automatically";
 "Adds names and terms that come up in your dictations." = "Adds names and terms that come up in your dictations.";
+"Delete this dictation?" = "Delete this dictation?";
+"Delete “%@” from the dictionary?" = "Delete “%@” from the dictionary?";
+"This can't be undone." = "This can't be undone.";
+"The download did not finish. Try again." = "The download did not finish. Try again.";
 
 /* MainWindow: Settings */
 "%@ (Recommended)" = "%@ (Recommended)";

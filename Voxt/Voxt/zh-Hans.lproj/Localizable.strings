@@ -2432,8 +2432,6 @@
 "Recent" = "最近记录";
 "View All" = "查看全部";
 "What you say will appear here." = "说的话会出现在这里。";
-"Past 7 days: %@ characters" = "近 7 天 %@ 字";
-"about %d per minute" = "平均每分钟 %d 字";
 "Search dictations" = "搜索听写记录";
 "Clear Search" = "清除搜索";
 "Clear…" = "清空…";
@@ -2442,9 +2440,6 @@
 "Clear History" = "清空历史";
 "No dictations yet" = "还没有听写记录";
 "No dictations match “%@”." = "没有与“%@”匹配的听写记录。";
-"History is off" = "历史记录已关闭";
-"New dictations are not saved on this Mac." = "新的听写内容不会保存在这台 Mac 上。";
-"Turn On in Settings" = "在设置里开启";
 "Show Less" = "收起";
 "Audio %@" = "语音 %@";
 "Recognition %@" = "识别 %@";
@@ -2459,6 +2454,10 @@
 "Often heard as %@" = "常被识别成 %@";
 "Learn new words automatically" = "自动学习新词";
 "Adds names and terms that come up in your dictations." = "从听写内容里找出人名和术语，自动加入词典。";
+"Delete this dictation?" = "删除这条听写记录？";
+"Delete “%@” from the dictionary?" = "从词典中删除“%@”？";
+"This can't be undone." = "删除后无法恢复。";
+"The download did not finish. Try again." = "下载没有完成，请重试。";
 
 /* MainWindow: Settings */
 "%@ (Recommended)" = "%@（推荐）";
