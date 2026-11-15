@@ -2514,3 +2514,16 @@
 "Enable" = "Enable";
 "Speech recognition · More accurate · %@" = "Speech recognition · More accurate · %@";
 "Speech recognition · Faster, less memory · %@" = "Speech recognition · Faster, less memory · %@";
+"Already used by Translation" = "Already used by Translation";
+"Already used by Rewrite" = "Already used by Rewrite";
+"Already used by Meeting" = "Already used by Meeting";
+"Already used by Note" = "Already used by Note";
+"Replace custom cleanup instructions?" = "Replace custom cleanup instructions?";
+"Replace Instructions" = "Replace Instructions";
+"Your custom instructions will be replaced by the preset. This cannot be undone." = "Your custom instructions will be replaced by the preset. This cannot be undone.";
+"Enter cleanup instructions. Empty text is not saved; your previous prompt stays in use." = "Enter cleanup instructions. Empty text is not saved; your previous prompt stays in use.";
+"Shorten history retention?" = "Shorten history retention?";
+"Delete Older History" = "Delete Older History";
+"Older entries and their recorded audio will be deleted immediately. This cannot be undone." = "Older entries and their recorded audio will be deleted immediately. This cannot be undone.";
+"Open Login Items" = "Open Login Items";
+"Approval required. Allow Voxt in Login Items to launch at login." = "Approval required. Allow Voxt in Login Items to launch at login.";

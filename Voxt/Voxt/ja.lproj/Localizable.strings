@@ -2508,3 +2508,16 @@
 "Enable" = "許可する";
 "Speech recognition · More accurate · %@" = "音声認識 · 高精度 · %@";
 "Speech recognition · Faster, less memory · %@" = "音声認識 · 高速・省メモリ · %@";
+"Already used by Translation" = "翻訳ですでに使用されています";
+"Already used by Rewrite" = "リライトですでに使用されています";
+"Already used by Meeting" = "会議ですでに使用されています";
+"Already used by Note" = "ノートですでに使用されています";
+"Replace custom cleanup instructions?" = "カスタム整理指示を置き換えますか？";
+"Replace Instructions" = "指示を置き換える";
+"Your custom instructions will be replaced by the preset. This cannot be undone." = "カスタム指示がプリセットの内容に置き換わります。この操作は取り消せません。";
+"Enter cleanup instructions. Empty text is not saved; your previous prompt stays in use." = "整理指示を入力してください。空欄は保存されず、以前の指示が引き続き使われます。";
+"Shorten history retention?" = "履歴の保存期間を短くしますか？";
+"Delete Older History" = "古い履歴を削除";
+"Older entries and their recorded audio will be deleted immediately. This cannot be undone." = "保存期間を過ぎた履歴と録音はすぐに削除されます。この操作は取り消せません。";
+"Open Login Items" = "ログイン項目を開く";
+"Approval required. Allow Voxt in Login Items to launch at login." = "承認が必要です。ログイン時に起動するには、ログイン項目で Voxt を許可してください。";

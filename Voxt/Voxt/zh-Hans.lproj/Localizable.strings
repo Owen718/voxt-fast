@@ -2514,3 +2514,16 @@
 "Enable" = "开启";
 "Speech recognition · More accurate · %@" = "语音识别 · 更准确 · %@";
 "Speech recognition · Faster, less memory · %@" = "语音识别 · 更快、更省内存 · %@";
+"Already used by Translation" = "已被翻译功能使用";
+"Already used by Rewrite" = "已被改写功能使用";
+"Already used by Meeting" = "已被会议功能使用";
+"Already used by Note" = "已被笔记功能使用";
+"Replace custom cleanup instructions?" = "替换自定义整理指令？";
+"Replace Instructions" = "替换指令";
+"Your custom instructions will be replaced by the preset. This cannot be undone." = "自定义指令将被预设内容替换，此操作无法撤销。";
+"Enter cleanup instructions. Empty text is not saved; your previous prompt stays in use." = "请输入整理指令。空白内容不会保存，仍将使用之前的指令。";
+"Shorten history retention?" = "缩短历史记录保留时间？";
+"Delete Older History" = "删除较早的记录";
+"Older entries and their recorded audio will be deleted immediately. This cannot be undone." = "超出保留时间的记录及录音将立即删除，此操作无法撤销。";
+"Open Login Items" = "打开登录项";
+"Approval required. Allow Voxt in Login Items to launch at login." = "需要批准。请在登录项中允许 Voxt，才能开机自动启动。";

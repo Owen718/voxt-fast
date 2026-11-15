@@ -89,12 +89,17 @@ struct ModelsSection: View {
             return settings.transcription.llmEnabled || llmManager.hasActiveInference
         }
         if mlxManager.hasActiveUse { return true }
-        return settings.transcription.asrSelectionID == .mlx(repo)
+        return [settings.transcription.asrSelectionID, settings.translation.asrSelectionID,
+                settings.rewrite.asrSelectionID].contains(.mlx(repo))
     }
 
     private func selectASR(_ repo: String) {
         guard !busyRepos.contains(repo) else { return }
-        FeatureSettingsStore.update { $0.transcription.asrSelectionID = .mlx(repo) }
+        FeatureSettingsStore.update {
+            $0.transcription.asrSelectionID = .mlx(repo)
+            $0.translation.asrSelectionID = .mlx(repo)
+            $0.rewrite.asrSelectionID = .mlx(repo)
+        }
         settings = FeatureSettingsStore.load()
         refresh()
     }

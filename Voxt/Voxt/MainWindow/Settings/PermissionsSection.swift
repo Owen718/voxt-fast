@@ -3,6 +3,7 @@ import AppKit
 import AVFoundation
 
 struct PermissionsSection: View {
+    let model: MainWindowModel
     @State private var microphoneGranted = SettingsPermissionGrantResolver.isGranted(.microphone)
     @State private var accessibilityGranted = SettingsPermissionGrantResolver.isGranted(.accessibility)
     @State private var requestingMicrophone = false
@@ -57,5 +58,6 @@ struct PermissionsSection: View {
     private func refresh() {
         microphoneGranted = SettingsPermissionGrantResolver.isGranted(.microphone)
         accessibilityGranted = SettingsPermissionGrantResolver.isGranted(.accessibility)
+        model.readiness.refresh()
     }
 }

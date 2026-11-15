@@ -4,6 +4,7 @@ struct CleanupSection: View {
     @State private var settings = FeatureSettings.placeholder
     @State private var editingCustom = false
     @State private var customPrompt = ""
+    @State private var pendingPreset: FeaturePromptPreset?
 
     private var enabled: Binding<Bool> {
         Binding(get: { settings.transcription.llmEnabled }, set: { value in
@@ -41,9 +42,8 @@ struct CleanupSection: View {
             SettingsRadioLabel(title: AppLocalization.localizedString("Custom"),
                                detail: AppLocalization.localizedString("Write your own instructions for text cleanup."),
                                selected: selectedPresetID == FeaturePromptPresetCatalog.customPresetID) {
+                guard !editingCustom else { return }
                 customPrompt = settings.transcription.prompt
-                FeatureSettingsStore.saveTranscriptionPrompt(customPrompt, presetID: FeaturePromptPresetCatalog.customPresetID)
-                settings = FeatureSettingsStore.load()
                 editingCustom = true
             }
             .padding(.horizontal, 12).padding(.vertical, 9)
@@ -52,6 +52,11 @@ struct CleanupSection: View {
                     TextField(AppLocalization.localizedString("Cleanup instructions"), text: promptBinding, axis: .vertical)
                         .lineLimit(4...8)
                         .textFieldStyle(.roundedBorder)
+                    if customPrompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        Text(AppLocalization.localizedString("Enter cleanup instructions. Empty text is not saved; your previous prompt stays in use."))
+                            .font(.caption).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     Button(AppLocalization.localizedString("Restore Light Cleanup")) {
                         if let preset = presets.first(where: { $0.id == "light" }) { select(preset) }
                     }
@@ -60,6 +65,18 @@ struct CleanupSection: View {
                 .padding(12)
             }
         }
+        .confirmationDialog(AppLocalization.localizedString("Replace custom cleanup instructions?"), isPresented:
+            Binding(get: { pendingPreset != nil }, set: { if !$0 { pendingPreset = nil } }),
+            titleVisibility: .visible) {
+                if let preset = pendingPreset {
+                    Button(AppLocalization.localizedString("Replace Instructions"), role: .destructive) {
+                        apply(preset)
+                    }
+                }
+                Button(AppLocalization.localizedString("Cancel"), role: .cancel) { pendingPreset = nil }
+            } message: {
+                Text(AppLocalization.localizedString("Your custom instructions will be replaced by the preset. This cannot be undone."))
+            }
         .onAppear {
             settings = FeatureSettingsStore.load()
             customPrompt = settings.transcription.prompt
@@ -77,6 +94,9 @@ struct CleanupSection: View {
 
     private var promptBinding: Binding<String> {
         Binding(get: { customPrompt }, set: { text in
+            customPrompt = text
+            editingCustom = true
+            guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
             FeatureSettingsStore.saveTranscriptionPrompt(text, presetID: FeaturePromptPresetCatalog.customPresetID)
             settings = FeatureSettingsStore.load()
             customPrompt = text
@@ -85,6 +105,22 @@ struct CleanupSection: View {
     }
 
     private func select(_ preset: FeaturePromptPreset) {
+        let current = FeatureSettingsStore.load().transcription.prompt.trimmingCharacters(in: .whitespacesAndNewlines)
+        let languages: [AppInterfaceLanguage] = [.english, .chineseSimplified, .japanese]
+        let matchesPreset = languages.contains { language in
+            FeaturePromptPresetCatalog.presets(for: .enhancement, language: language).contains {
+                $0.prompt.trimmingCharacters(in: .whitespacesAndNewlines) == current
+            }
+        }
+        if !current.isEmpty && !matchesPreset {
+            pendingPreset = preset
+        } else {
+            apply(preset)
+        }
+    }
+
+    private func apply(_ preset: FeaturePromptPreset) {
+        pendingPreset = nil
         editingCustom = false
         FeatureSettingsStore.saveTranscriptionPrompt(preset.prompt, presetID: preset.id)
         settings = FeatureSettingsStore.load()

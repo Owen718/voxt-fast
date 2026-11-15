@@ -1,4 +1,6 @@
 import SwiftUI
+import AppKit
+import Combine
 
 struct SettingsShortcutRows: View {
     @AppStorage(AppPreferenceKey.hotkeyDistinguishModifierSides) private var distinguishSides = HotkeyPreference.defaultDistinguishModifierSides
@@ -48,13 +50,20 @@ struct SettingsShortcutRows: View {
                 pendingHotkey = hotkey
                 message = nil
             }, onCancelCapture: stopRecording, onRecorderMessageChange: { key in
-                DispatchQueue.main.async { message = key.map { AppLocalization.localizedString($0) } }
+                DispatchQueue.main.async {
+                    guard isRecording else { return }
+                    message = key.map { AppLocalization.localizedString($0) }
+                }
             })
             .frame(width: 0, height: 0)
         }
-        .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)) { _ in
-            bindings = HotkeyPreference.loadTranscriptionBindings()
+        .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)
+            .receive(on: RunLoop.main)) { _ in
+                let loaded = HotkeyPreference.loadTranscriptionBindings()
+                if bindings != loaded { bindings = loaded }
         }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in stopRecording() }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { _ in stopRecording() }
         .onDisappear(perform: stopRecording)
 
         PanelRow(title: AppLocalization.localizedString("Trigger behavior")) {
@@ -92,10 +101,40 @@ struct SettingsShortcutRows: View {
         var next = HotkeyPreference.loadTranscriptionBindings()
         if next.isEmpty { next = [firstBinding] }
         mutate(&next[0])
+        if let conflict = conflictMessage(for: next[0]) {
+            stopRecording()
+            message = conflict
+            return
+        }
         HotkeyPreference.saveTranscriptionBindings(next)
         UserDefaults.standard.set(HotkeyPreference.Preset.custom.rawValue, forKey: AppPreferenceKey.hotkeyPreset)
         bindings = HotkeyPreference.loadTranscriptionBindings()
         stopRecording()
+    }
+
+    private func conflictMessage(for binding: HotkeyPreference.HotkeyBinding) -> String? {
+        let features = [
+            ("Already used by Translation", HotkeyPreference.loadTranslationBindings()),
+            ("Already used by Rewrite", HotkeyPreference.loadRewriteBindings()),
+            ("Already used by Meeting", HotkeyPreference.loadMeetingBindings()),
+            ("Already used by Note", HotkeyPreference.loadNoteBindings())
+        ]
+        return features.first { _, otherBindings in
+            otherBindings.contains { other in
+                guard binding.hotkey.input == other.hotkey.input,
+                      binding.hotkey.modifiers == other.hotkey.modifiers else { return false }
+                if distinguishSides,
+                   !binding.hotkey.sidedModifiers.isEmpty, !other.hotkey.sidedModifiers.isEmpty,
+                   !binding.hotkey.sidedModifiers.isSuperset(of: other.hotkey.sidedModifiers),
+                   !other.hotkey.sidedModifiers.isSuperset(of: binding.hotkey.sidedModifiers) {
+                    return false
+                }
+                let hasCompatibleTapFallback = binding.hotkey == other.hotkey
+                    && ((binding.behavior == .tap && other.behavior == .doubleTap)
+                        || (binding.behavior == .doubleTap && other.behavior == .tap))
+                return !hasCompatibleTapFallback
+            }
+        }.map { AppLocalization.localizedString($0.0) }
     }
 
     private func reset() {
@@ -113,6 +152,7 @@ struct SettingsShortcutRows: View {
 
     private func stopRecording() {
         isRecording = false
+        HotkeyCaptureState.shared.setCaptureInProgress(false)
         pendingHotkey = nil
         message = nil
     }
