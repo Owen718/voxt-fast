@@ -21,10 +21,7 @@ struct HomePage: View {
                 title: AppLocalization.localizedString("Try it"),
                 footer: AppLocalization.localizedString("An ordinary text box: if your words appear here, dictation works.")
             ) {
-                TextField(trialPrompt, text: $trialText, axis: .vertical)
-                    .textFieldStyle(.plain)
-                    .lineLimit(3, reservesSpace: true)
-                    .padding(12)
+                TrialTextBox(text: $trialText, placeholder: trialPrompt)
             }
             RecentDictations(historyStore: model.historyStore) { model.page = .history }
         }
