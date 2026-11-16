@@ -6,7 +6,7 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 out="$(mkdir -p "$1" && cd "$1" && pwd)"
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
-packages="${APP_SOURCE_PACKAGES:-$HOME/Downloads/projects/voxt-fast/build/app-packages}"
+packages="${APP_SOURCE_PACKAGES:-$root/build/app-packages}"
 lock=/tmp/voxt-ui-build.lock
 until mkdir "$lock" 2>/dev/null; do sleep 3; done
 trap 'rmdir "$lock"' EXIT
