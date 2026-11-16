@@ -12,7 +12,7 @@ extension AppDelegate {
     }
 
     private var mainWindowMinimumContentSize: NSSize {
-        NSSize(width: 820, height: 560)
+        VoxtFastProfile.isActive ? NSSize(width: 680, height: 480) : NSSize(width: 820, height: 560)
     }
 
     private func setMainWindowVisibility(_ isVisible: Bool) {
@@ -559,40 +559,20 @@ extension AppDelegate {
             return
         }
 
-        let contentView = SettingsView(
-            availableDictionaryHistoryScanModels: {
-                self.availableDictionaryHistoryScanModelOptions()
-            },
-            onIngestDictionarySuggestionsFromHistory: { request, persistSettings in
-                self.startDictionaryHistorySuggestionScan(
-                    request: request,
-                    persistSettings: persistSettings
-                )
-            },
-            onCancelDictionarySuggestionsFromHistory: {
-                self.cancelDictionaryHistorySuggestionScan()
-            },
-            mlxModelManager: mlxModelManager,
-            customLLMManager: customLLMManager,
-            ggufTranslationModelManager: ggufTranslationModelManager,
-            historyStore: historyStore,
-            meetingFileTaskQueue: meetingFileTaskQueue,
-            noteStore: noteStore,
-            dictionaryStore: dictionaryStore,
-            dictionarySuggestionStore: dictionarySuggestionStore,
-            appUpdateManager: appUpdateManager,
-            mainWindowState: mainWindowVisibilityState,
-            initialNavigationTarget: navigationRequest.target,
-            initialDisplayMode: resolvedInitialDisplayMode(for: navigationRequest.target)
-        )
-        .frame(
-            minWidth: mainWindowMinimumContentSize.width,
-            idealWidth: mainWindowContentSize.width,
-            maxWidth: .infinity,
-            minHeight: mainWindowMinimumContentSize.height,
-            idealHeight: mainWindowContentSize.height,
-            maxHeight: .infinity
-        )
+        if VoxtFastProfile.isActive {
+            openFastMainWindow(target: navigationRequest.target)
+            return
+        }
+
+        let contentView = classicSettingsView(target: navigationRequest.target)
+            .frame(
+                minWidth: mainWindowMinimumContentSize.width,
+                idealWidth: mainWindowContentSize.width,
+                maxWidth: .infinity,
+                minHeight: mainWindowMinimumContentSize.height,
+                idealHeight: mainWindowContentSize.height,
+                maxHeight: .infinity
+            )
 
         let hostingController = NSHostingController(rootView: contentView)
 
@@ -632,6 +612,103 @@ extension AppDelegate {
 
     func openMainWindow(selectTab: SettingsTab?) {
         openMainWindow(target: SettingsNavigationTarget(tab: selectTab ?? .report))
+    }
+
+    private func classicSettingsView(target: SettingsNavigationTarget) -> SettingsView {
+        SettingsView(
+            availableDictionaryHistoryScanModels: {
+                self.availableDictionaryHistoryScanModelOptions()
+            },
+            onIngestDictionarySuggestionsFromHistory: { request, persistSettings in
+                self.startDictionaryHistorySuggestionScan(
+                    request: request,
+                    persistSettings: persistSettings
+                )
+            },
+            onCancelDictionarySuggestionsFromHistory: {
+                self.cancelDictionaryHistorySuggestionScan()
+            },
+            mlxModelManager: mlxModelManager,
+            customLLMManager: customLLMManager,
+            ggufTranslationModelManager: ggufTranslationModelManager,
+            historyStore: historyStore,
+            meetingFileTaskQueue: meetingFileTaskQueue,
+            noteStore: noteStore,
+            dictionaryStore: dictionaryStore,
+            dictionarySuggestionStore: dictionarySuggestionStore,
+            appUpdateManager: appUpdateManager,
+            mainWindowState: mainWindowVisibilityState,
+            initialNavigationTarget: target,
+            initialDisplayMode: resolvedInitialDisplayMode(for: target)
+        )
+    }
+
+    /// The fast build's main window (docs/ui-redesign.md).
+    private func openFastMainWindow(target: SettingsNavigationTarget) {
+        let model = MainWindowModel(
+            target: target,
+            mlxModelManager: mlxModelManager,
+            customLLMManager: customLLMManager,
+            historyStore: historyStore,
+            dictionaryStore: dictionaryStore,
+            openClassicSettings: { [weak self] in self?.openClassicSettingsWindow() },
+            openOnboarding: { [weak self] in self?.openOnboardingWindow() }
+        )
+        let size = NSSize(width: 760, height: 540)
+        let hostingController = NSHostingController(rootView: MainWindowView(model: model))
+        hostingController.sizingOptions = []
+
+        let window = NSWindow(
+            contentRect: NSRect(origin: .zero, size: size),
+            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+            backing: .buffered,
+            defer: false
+        )
+        window.title = "Voxt Fast"
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
+        window.contentViewController = hostingController
+        window.setContentSize(size)
+        window.contentMinSize = NSSize(width: 680, height: 480)
+        window.isReleasedWhenClosed = false
+        window.isRestorable = false
+        window.delegate = self
+
+        let controller = NSWindowController(window: window)
+        controller.shouldCascadeWindows = false
+        mainWindowController = controller
+        centerMainWindow(window, on: NSScreen.main)
+        setMainWindowVisibility(true)
+        bringWindowToFront(window)
+    }
+
+    /// The original settings, kept for features the fast build's main window leaves out.
+    func openClassicSettingsWindow() {
+        if let window = classicSettingsWindowController?.window {
+            bringWindowToFront(window)
+            return
+        }
+        let hostingController = NSHostingController(
+            rootView: classicSettingsView(target: SettingsNavigationTarget(tab: .general))
+                .frame(minWidth: 820, minHeight: 560)
+        )
+        let window = NSWindow(
+            contentRect: NSRect(origin: .zero, size: mainWindowContentSize),
+            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+            backing: .buffered,
+            defer: false
+        )
+        window.title = AppLocalization.localizedString("All Settings")
+        window.titlebarAppearsTransparent = true
+        window.backgroundColor = SettingsUIStyle.windowBackgroundNSColor
+        window.contentViewController = hostingController
+        window.setContentSize(mainWindowContentSize)
+        window.isReleasedWhenClosed = false
+        window.isRestorable = false
+        let controller = NSWindowController(window: window)
+        classicSettingsWindowController = controller
+        window.center()
+        bringWindowToFront(window)
     }
 
     private func resolvedInitialDisplayMode(for target: SettingsNavigationTarget) -> SettingsDisplayMode {
@@ -761,7 +838,8 @@ extension AppDelegate: NSWindowDelegate {
     }
 
     func windowWillStartLiveResize(_ notification: Notification) {
-        guard let window = notification.object as? NSWindow,
+        guard !VoxtFastProfile.isActive,
+              let window = notification.object as? NSWindow,
               window == mainWindowController?.window
         else {
             return
@@ -770,7 +848,8 @@ extension AppDelegate: NSWindowDelegate {
     }
 
     func windowDidEndLiveResize(_ notification: Notification) {
-        guard let window = notification.object as? NSWindow,
+        guard !VoxtFastProfile.isActive,
+              let window = notification.object as? NSWindow,
               window == mainWindowController?.window
         else {
             return
